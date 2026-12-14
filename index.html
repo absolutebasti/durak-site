@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Duraq: play Durak online on iPhone</title>
+<script>
+// Device and language before the first paint. Language: #en/#de/#ru, then ?lang=, then the browser. Nothing is stored.
+(function () {
+  var d = document.documentElement, u = navigator.userAgent || "", T = {"en": "Duraq: play Durak online on iPhone", "de": "Duraq: Durak online spielen auf dem iPhone", "ru": "Duraq: дурак онлайн на iPhone"};
+  var o = (location.search.match(/[?&]os=(ios|android|desktop)(?:&|$)/) || [])[1]; // QA override
+  d.dataset.os = o || (/android/i.test(u) ? "android"
+    : (/iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) ? "ios" : "desktop");
+  var h = location.hash.slice(1), q = (location.search.match(/[?&]lang=(de|en|ru)(?:&|$)/) || [])[1];
+  var l = /^(de|en|ru)$/.test(h) ? h : q;
+  if (!l) {
+    var b = ((navigator.languages || [navigator.language || ""])[0] || "").toLowerCase();
+    l = /^de\b/.test(b) ? "de" : /^(ru|be|kk|ky)\b/.test(b) ? "ru" : "en";
+  }
+  d.dataset.lang = l; d.lang = l; document.title = T[l];
+  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("js");
+  window.__duraqTitles = T;
+})();
+</script>
+<meta name="description" content="Classic and transfer Durak for 2 to 6 players on iPhone. Learn with a guided practice game, then play friends or new opponents.">
+<link rel="canonical" href="https://durak.torchtechnology.de/">
+<meta name="apple-itunes-app" content="app-id=6840952599">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/png" href="/img/icon.png">
+<link rel="apple-touch-icon" href="/img/icon.png">
+<link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Duraq">
+<meta property="og:title" content="Duraq: play Durak online">
+<meta property="og:description" content="Classic and transfer Durak for 2 to 6 players on iPhone.">
+<meta property="og:url" content="https://durak.torchtechnology.de/">
+<meta property="og:image" content="https://durak.torchtechnology.de/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Duraq app icon next to two App Store screenshots of the card table">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "MobileApplication", "name": "Duraq — Durak Online", "operatingSystem": "iOS", "applicationCategory": "GameApplication", "url": "https://durak.torchtechnology.de/", "installUrl": "https://apps.apple.com/app/id6840952599", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@type": "Organization", "name": "TORCHTECHNOLOGY LTD"}}</script>
+<style>
+/* Mobile first; 600 and 900 only add on top. White page with ink lines and hard shadows; the colours
+   and the font are the app's own (Bright table: cream, ink, the red of the trump suit). One accent: red. */
+@font-face{font-family:"Manrope";font-weight:200 800;font-display:swap;src:url(/fonts/manrope.woff2) format("woff2")}
+:root{
+  --bg:#FFFFFF;--cream:#F8F1E5;--ink:#201F1B;--soft:#625E55;--line:#E6DFD3;--red:#C9321E;
+  --bd:2px solid var(--ink);--sh:4px 4px 0 var(--ink);
+  --sans:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --ease:cubic-bezier(.23,1,.32,1);--page:1120px;--g:max(20px,env(safe-area-inset-left));
+  color-scheme:light
+}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;font:500 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden;overflow-wrap:break-word}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-underline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-weight:800;letter-spacing:-.03em;text-wrap:balance;-webkit-hyphens:manual;hyphens:manual}
+h1{font-size:clamp(46px,13vw,100px);line-height:.98}
+h2{font-size:clamp(34px,8.6vw,62px);line-height:1.04}
+h3{font-size:21px;line-height:1.2;letter-spacing:-.02em}
+:lang(de) p{-webkit-hyphens:auto;hyphens:auto}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:8px}
+.wrap{max-width:calc(var(--page) + 2*var(--g));margin:0 auto;padding:0 var(--g)}
+.skip{position:absolute;left:12px;top:-60px;z-index:50;padding:10px 14px;border-radius:10px;background:var(--ink);color:#fff;text-decoration:none}
+.skip:focus{top:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Language: one block is shown. Without JS English shows, and #de / #ru switch by anchor. */
+.l{display:none}
+html[data-lang=en] #en,html[data-lang=de] #de,html[data-lang=ru] #ru{display:block}
+html:not([data-lang]) #en{display:block}
+html:not([data-lang]) #de:target,html:not([data-lang]) #ru:target{display:block}
+html:not([data-lang]):has(#de:target) #en,html:not([data-lang]):has(#ru:target) #en{display:none}
+.cur>span,.go>span,.sr>span{display:none}
+html[data-lang=en] .c-en,html[data-lang=de] .c-de,html[data-lang=ru] .c-ru,html:not([data-lang]) .c-en{display:inline}
+
+/* Top bar. */
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;gap:12px;height:60px}
+.brand{display:inline-flex;align-items:center;gap:10px;padding:6px 0;font-size:21px;font-weight:800;letter-spacing:-.03em;text-decoration:none}
+.brand img{width:32px;height:32px;border-radius:22.5%}
+.lang{position:relative;margin-left:auto}
+.lang summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:var(--bd);border-radius:999px;font-size:15px;font-weight:800;cursor:pointer;list-style:none;user-select:none}
+.lang summary::-webkit-details-marker{display:none}
+.lang summary svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--ease)}
+.lang[open] summary svg{transform:rotate(180deg)}
+.lang ul{position:absolute;right:0;top:calc(100% + 8px);min-width:170px;margin:0;padding:6px;list-style:none;background:#fff;border:var(--bd);border-radius:14px;box-shadow:var(--sh)}
+.lang a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:9px;font-weight:700;text-decoration:none}
+.lang a:hover,.lang a[aria-current=true]{background:var(--cream)}
+
+/* Hero. */
+.hero{padding:52px 0 0;text-align:center}
+.kick{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:800}
+.kick::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--red)}
+.hero h1{max-width:11ch;margin:18px auto 0}
+.lead{max-width:32rem;margin:20px auto 0;font-size:clamp(18px,2.4vw,21px);line-height:1.5;color:var(--soft)}
+
+/* Store row: each device sees only what it can use. */
+.store{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 28px;margin-top:30px}
+.badge{display:block;border-radius:10px;transition:transform .15s ease}
+.badge:hover{transform:translateY(-2px)}
+.badge img{width:auto;height:56px}
+.qr{display:none;align-items:center;gap:14px;max-width:15rem;text-align:left;font-size:14px;font-weight:700;line-height:1.35;color:var(--soft)}
+.qr svg{flex:none;width:76px;height:76px;padding:7px;border:var(--bd);border-radius:12px;background:#fff;shape-rendering:crispEdges}
+.soon{display:none;flex-direction:column;align-items:center;padding:12px 22px;border:2px dashed var(--ink);border-radius:14px;line-height:1.35}
+.soon strong{font-size:16px;font-weight:800}
+.soon span{font-size:14px;color:var(--soft)}
+.later{display:none;margin-top:14px;font-size:14px;font-weight:600;color:var(--soft)}
+html[data-os=desktop] .qr{display:inline-flex}
+html[data-os=desktop] .later{display:block}
+html[data-os=android] .badge{display:none}
+html[data-os=android] .soon{display:inline-flex}
+
+/* Real App Store screenshots. Phones scroll, wide screens show all six. */
+.shots{margin-top:52px;padding:6px 0 34px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.shots::-webkit-scrollbar{display:none}
+.shots ul{display:flex;gap:16px;width:max-content;margin:0 auto;padding:0 var(--g);list-style:none}
+.shots li{width:min(62vw,240px);scroll-snap-align:center}
+.shots img{width:100%;height:auto;border:var(--bd);border-radius:18px;box-shadow:var(--sh);background:var(--cream)}
+
+/* Three facts. */
+.facts{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts ul{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:0;list-style:none}
+.facts li{padding:26px 6px;text-align:center}
+.facts li+li{border-left:1px solid var(--line)}
+.facts b{display:block;font-size:clamp(28px,8vw,56px);font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.facts span{display:block;margin-top:8px;font-size:15px;font-weight:700;color:var(--soft)}
+
+/* One statement per section: question, answer, one sentence, one thing to look at. */
+.sec{padding:clamp(72px,11vw,120px) 0;text-align:center}
+.sec+.sec{border-top:1px solid var(--line)}
+.q{display:inline-flex;padding:7px 16px;border:var(--bd);border-radius:999px;background:#fff;font-size:15px;font-weight:800}
+.sec h2{max-width:14ch;margin:20px auto 0}
+.t{max-width:34rem;margin:18px auto 0;font-size:clamp(17px,2.2vw,19px);color:var(--soft)}
+.vis{display:flex;justify-content:center;margin-top:48px}
+.panel{padding:22px;border:var(--bd);border-radius:20px;background:#fff;box-shadow:var(--sh)}
+.lbl{display:block;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+
+/* Two cards, the way they lie on the table: the attack and the card that beats it. */
+.cards{align-items:flex-start}
+.card{position:relative;width:clamp(112px,30vw,150px);aspect-ratio:5/7;border:var(--bd);border-radius:14px;background:#fff;box-shadow:var(--sh);color:var(--red);transform:rotate(-6deg)}
+.card+.card{margin:34px 0 0 -38px;transform:rotate(5deg)}
+.card i{position:absolute;top:10px;left:12px;font-style:normal;font-weight:800;font-size:clamp(22px,6vw,28px);line-height:1;text-align:center}
+.card b{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(54px,15vw,72px);line-height:1}
+
+/* The room code, as in the app. */
+.code{width:min(100%,340px)}
+.boxes{display:flex;justify-content:center;gap:10px;margin-top:12px}
+.boxes b{display:grid;place-items:center;width:clamp(54px,16vw,68px);aspect-ratio:4/5;border:var(--bd);border-radius:12px;background:var(--cream);font-size:clamp(28px,8vw,38px);font-weight:800}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:16px;border-radius:12px;background:var(--ink);color:#fff;font-weight:800}
+
+/* Table rules you can tap (radio buttons, no script). */
+.rules{width:min(100%,420px)}
+.grp+.grp{margin-top:18px}
+.seg{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.seg label{position:relative}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg span{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:44px;padding:0 15px;border:var(--bd);border-radius:999px;background:#fff;font-weight:800;transition:background .15s ease,color .15s ease}
+.seg input:checked+span{background:var(--ink);color:#fff}
+.seg input:focus-visible+span{outline:3px solid var(--red);outline-offset:3px}
+
+/* Two facts about fairness. */
+.duo{display:grid;grid-template-columns:1fr;gap:18px;max-width:760px;margin-left:auto;margin-right:auto}
+.duo .panel{padding:26px 22px}
+.duo p{margin-top:8px;color:var(--soft)}
+
+/* Closing. */
+.end{padding:clamp(80px,12vw,128px) 0;background:var(--cream);text-align:center;border-top:1px solid var(--line)}
+.end .icon{width:88px;height:88px;margin:0 auto 24px;border-radius:22.5%;border:var(--bd);box-shadow:var(--sh)}
+.end h2{max-width:13ch;margin:0 auto}
+.end .qr svg{background:#fff}
+
+/* Footer. */
+.foot{padding:34px 0 calc(40px + env(safe-area-inset-bottom));font-size:14px;color:var(--soft);text-align:center}
+.foot nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px}
+.foot nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--ink);text-decoration:none}
+.foot nav a:hover{text-decoration:underline}
+.foot p{margin-top:10px}
+.foot .marks{max-width:40rem;margin:10px auto 0;font-size:12px;line-height:1.5}
+
+/* iPhone: a download bar once the hero button has scrolled away. */
+.dock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;display:none;align-items:center;gap:12px;padding:10px 10px 10px 12px;border:var(--bd);border-radius:18px;background:#fff;box-shadow:var(--sh);text-decoration:none;transform:translateY(160%);transition:transform .35s var(--ease)}
+.dock img{width:40px;height:40px;border-radius:22.5%}
+.dock strong{font-size:17px;font-weight:800}
+.dock .go{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--ink);color:#fff;font-weight:800}
+html[data-os=ios] .dock{display:flex}
+html.docked .dock{transform:none}
+html[data-os=ios] .foot{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+
+/* Reveal once while scrolling; never hides anything without JS or with reduced motion. */
+.js .rv{opacity:0;transform:translateY(40px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.js .rv.in{opacity:1;transform:none}
+
+@media (min-width:600px){
+  .duo{grid-template-columns:1fr 1fr}
+  .hero{padding-top:72px}
+}
+@media (min-width:900px){
+  .shots{overflow:visible}
+  .shots ul{gap:18px;padding:0}
+  .shots li{width:calc((min(100vw,1200px) - 2*var(--g) - 5*18px)/6)}
+  .hero{padding-top:88px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .badge,.dock,.seg span,.lang summary svg{transition:none}
+}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#top-content">Skip</a>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="/"><img src="/img/icon.png" width="32" height="32" alt="">Duraq</a>
+  <details class="lang">
+    <summary><span class="sr"><span class="c-en">Language</span><span class="c-de">Sprache</span><span class="c-ru">Язык</span>: </span><span class="cur"><span class="c-en">EN</span><span class="c-de">DE</span><span class="c-ru">RU</span></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
+    <ul><li><a href="#en" data-l="en" hreflang="en" lang="en">English</a></li><li><a href="#de" data-l="de" hreflang="de" lang="de">Deutsch</a></li><li><a href="#ru" data-l="ru" hreflang="ru" lang="ru">Русский</a></li></ul>
+  </details>
+</div></header>
+<div id="top-content"></div>
+
+<div class="l" id="en" lang="en">
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <p class="kick">Card game for iPhone</p>
+        <h1>Play Durak online.</h1>
+        <p class="lead">Classic and transfer Durak for 2 to 6 players. The server checks every move.</p>
+        <div class="store">
+        <a class="badge" href="https://apps.apple.com/app/id6840952599" data-where="hero"><img src="/img/app-store-en.svg" width="168" height="56" alt="Download on the App Store"></a>
+        <div class="qr" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" class="segno"><path class="qrline" stroke="#201f1b" d="M0 0.5h7m1 0h1m2 0h1m2 0h1m2 0h3m2 0h7m-29 1h1m5 0h1m1 0h1m1 0h3m5 0h1m3 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m3 0h1m1 0h5m1 0h3m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h3m1 0h2m1 0h3m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m4 0h3m5 0h2m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h2m1 0h2m3 0h4m-20 1h1m1 0h2m1 0h3m1 0h1m2 0h1m4 0h2m3 0h1m2 0h1m1 0h2m-29 1h1m2 0h3m1 0h4m2 0h2m4 0h4m1 0h1m3 0h1m-28 1h2m2 0h2m2 0h1m4 0h1m1 0h2m3 0h2m1 0h1m1 0h2m-28 1h1m1 0h2m1 0h1m1 0h1m5 0h2m1 0h1m11 0h1m-26 1h5m3 0h1m4 0h2m5 0h1m1 0h2m-27 1h1m1 0h3m5 0h2m2 0h2m1 0h3m2 0h1m3 0h3m-28 1h7m1 0h2m1 0h2m2 0h1m2 0h1m2 0h1m3 0h3m-25 1h1m5 0h1m4 0h1m2 0h3m3 0h1m2 0h1m-28 1h1m2 0h4m1 0h1m1 0h3m1 0h1m1 0h1m2 0h3m2 0h2m1 0h1m-27 1h1m6 0h2m1 0h2m2 0h3m3 0h1m1 0h1m1 0h3m-28 1h1m2 0h1m1 0h3m1 0h1m3 0h3m1 0h1m2 0h2m2 0h1m1 0h1m-25 1h1m1 0h1m3 0h7m1 0h3m4 0h1m2 0h1m-26 1h1m1 0h2m1 0h5m1 0h3m2 0h10m-19 1h1m1 0h1m1 0h1m4 0h2m1 0h1m3 0h5m-29 1h7m1 0h3m1 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h1m-28 1h1m5 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2m1 0h1m-28 1h1m1 0h3m1 0h1m3 0h1m5 0h2m2 0h5m1 0h1m-27 1h1m1 0h3m1 0h1m1 0h2m3 0h1m1 0h1m1 0h1m2 0h2m2 0h2m2 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m-29 1h1m5 0h1m3 0h1m2 0h1m2 0h1m1 0h1m1 0h2m1 0h3m1 0h1m-28 1h7m1 0h1m3 0h2m2 0h1m2 0h2m2 0h1m3 0h1"/></svg><span>Scan with your iPhone to install.</span></div>
+        <p class="soon"><strong>Coming to Android</strong><span>The iPhone version is out now.</span></p>
+      </div>
+      <p class="later">Android version coming soon.</p>
+      </div>
+      <div class="shots" tabindex="0" aria-label="Screenshots from the App Store"><ul><li><img src="/img/en-1.webp" width="598" height="1300" loading="eager" decoding="async" alt="Durak for on the go"></li><li><img src="/img/en-2.webp" width="598" height="1300" loading="eager" decoding="async" alt="Pass the attack on"></li><li><img src="/img/en-3.webp" width="598" height="1300" loading="lazy" decoding="async" alt="Take a seat at the table"></li><li><img src="/img/en-4.webp" width="598" height="1300" loading="lazy" decoding="async" alt="Play with friends"></li><li><img src="/img/en-5.webp" width="598" height="1300" loading="lazy" decoding="async" alt="Pick your rules"></li><li><img src="/img/en-6.webp" width="598" height="1300" loading="lazy" decoding="async" alt="Unlock rewards"></li></ul></div>
+    </section>
+
+    <section class="facts" aria-label="Duraq"><div class="wrap"><ul><li><b>2–6</b><span>players</span></li><li><b>24–52</b><span>cards</span></li><li><b>31</b><span>languages</span></li></ul></div></section>
+
+    <section class="sec"><div class="wrap">
+      <p class="q rv">New to Durak?</p>
+      <h2 class="rv">Your first game teaches you.</h2>
+      <p class="t rv">A guided practice game against a bot shows you every step before you play online.</p>
+      <div class="vis cards rv" aria-hidden="true">
+        <div class="card"><i>7<br>♥&#xFE0E;</i><b>♥&#xFE0E;</b></div>
+        <div class="card"><i>10<br>♥&#xFE0E;</i><b>♥&#xFE0E;</b></div>
+      </div>
+    </div></section>
+
+    <section class="sec"><div class="wrap">
+      <p class="q rv">Playing with friends?</p>
+      <h2 class="rv">One code, one table.</h2>
+      <p class="t rv">Open a private table and share its 4-character room code. Bots can take any empty seats.</p>
+      <div class="vis rv" aria-hidden="true"><div class="panel code">
+        <span class="lbl">Room code</span>
+        <div class="boxes"><b>K</b><b>7</b><b>Q</b><b>X</b></div>
+        <span class="btn">Join</span>
+      </div></div>
+    </div></section>
+
+    <section class="sec"><div class="wrap">
+      <p class="q rv">Your own rules?</p>
+      <h2 class="rv">You set up the table.</h2>
+      <p class="t rv">Classic or transfer, 24 to 52 cards, throw-ins from everyone or neighbours only. Fast mode gives you 12 seconds a turn.</p>
+      <div class="vis rv"><div class="panel rules">
+        <div class="grp" role="radiogroup" aria-label="Mode"><p class="lbl">Mode</p><div class="seg"><label><input type="radio" name="v-en"><span>Classic</span></label><label><input type="radio" name="v-en" checked><span>Transfer</span></label></div></div>
+        <div class="grp" role="radiogroup" aria-label="Cards"><p class="lbl">Cards</p><div class="seg"><label><input type="radio" name="k-en"><span>24</span></label><label><input type="radio" name="k-en"><span>32</span></label><label><input type="radio" name="k-en" checked><span>36</span></label><label><input type="radio" name="k-en"><span>52</span></label></div></div>
+        <div class="grp" role="radiogroup" aria-label="Players"><p class="lbl">Players</p><div class="seg"><label><input type="radio" name="p-en"><span>2</span></label><label><input type="radio" name="p-en"><span>3</span></label><label><input type="radio" name="p-en" checked><span>4</span></label><label><input type="radio" name="p-en"><span>5</span></label><label><input type="radio" name="p-en"><span>6</span></label></div></div>
+      </div></div>
+    </div></section>
+
+    <section class="sec"><div class="wrap">
+      <p class="q rv">Is it fair?</p>
+      <h2 class="rv">The server checks every move.</h2>
+      <div class="vis duo">
+        <div class="panel rv"><h3>No one sees your cards.</h3><p>Only you and the server know your hand.</p></div>
+        <div class="panel rv"><h3>No paid advantages.</h3><p>At the table, only your cards count.</p></div>
+      </div>
+    </div></section>
+
+    <section class="end"><div class="wrap">
+      <img class="icon rv" src="/img/icon.png" width="88" height="88" alt="">
+      <h2 class="rv">Ready for your first round?</h2>
+      <div class="store">
+        <a class="badge" href="https://apps.apple.com/app/id6840952599" data-where="end"><img src="/img/app-store-en.svg" width="168" height="56" alt="Download on the App Store"></a>
+        <div class="qr" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" class="segno"><path class="qrline" stroke="#201f1b" d="M0 0.5h7m1 0h1m2 0h1m2 0h1m2 0h3m2 0h7m-29 1h1m5 0h1m1 0h1m1 0h3m5 0h1m3 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m3 0h1m1 0h5m1 0h3m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h3m1 0h2m1 0h3m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m4 0h3m5 0h2m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h2m1 0h2m3 0h4m-20 1h1m1 0h2m1 0h3m1 0h1m2 0h1m4 0h2m3 0h1m2 0h1m1 0h2m-29 1h1m2 0h3m1 0h4m2 0h2m4 0h4m1 0h1m3 0h1m-28 1h2m2 0h2m2 0h1m4 0h1m1 0h2m3 0h2m1 0h1m1 0h2m-28 1h1m1 0h2m1 0h1m1 0h1m5 0h2m1 0h1m11 0h1m-26 1h5m3 0h1m4 0h2m5 0h1m1 0h2m-27 1h1m1 0h3m5 0h2m2 0h2m1 0h3m2 0h1m3 0h3m-28 1h7m1 0h2m1 0h2m2 0h1m2 0h1m2 0h1m3 0h3m-25 1h1m5 0h1m4 0h1m2 0h3m3 0h1m2 0h1m-28 1h1m2 0h4m1 0h1m1 0h3m1 0h1m1 0h1m2 0h3m2 0h2m1 0h1m-27 1h1m6 0h2m1 0h2m2 0h3m3 0h1m1 0h1m1 0h3m-28 1h1m2 0h1m1 0h3m1 0h1m3 0h3m1 0h1m2 0h2m2 0h1m1 0h1m-25 1h1m1 0h1m3 0h7m1 0h3m4 0h1m2 0h1m-26 1h1m1 0h2m1 0h5m1 0h3m2 0h10m-19 1h1m1 0h1m1 0h1m4 0h2m1 0h1m3 0h5m-29 1h7m1 0h3m1 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h1m-28 1h1m5 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2m1 0h1m-28 1h1m1 0h3m1 0h1m3 0h1m5 0h2m2 0h5m1 0h1m-27 1h1m1 0h3m1 0h1m1 0h2m3 0h1m1 0h1m1 0h1m2 0h2m2 0h2m2 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m-29 1h1m5 0h1m3 0h1m2 0h1m2 0h1m1 0h1m1 0h2m1 0h3m1 0h1m-28 1h7m1 0h1m3 0h2m2 0h1m2 0h2m2 0h1m3 0h1"/></svg><span>Scan with your iPhone to install.</span></div>
+        <p class="soon"><strong>Coming to Android</strong><span>The iPhone version is out now.</span></p>
+      </div>
+      <p class="later">Android version coming soon.</p>
+    </div></section>
+  </main>
+
+  <footer class="foot"><div class="wrap">
+    <nav aria-label="Legal">
+      <a href="https://torchtechnology.de/duraq/support.html#en">Support</a>
+      <a href="https://torchtechnology.de/duraq/privacy.html#en">Privacy policy</a>
+      <a href="https://torchtechnology.de/duraq/terms.html#en">Terms of use</a>
+      <a href="https://torchtechnology.de/en/impressum">Legal notice</a>
+    </nav>
+    <p>Duraq is a game by TORCHTECHNOLOGY&nbsp;LTD.</p>
+    <p class="marks">Apple and the Apple logo are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc.</p>
+  </div></footer>
+</div>
+<div class="l" id="de" lang="de">
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <p class="kick">Kartenspiel für iPhone</p>
+        <h1>Durak online spielen.</h1>
+        <p class="lead">Klassisches Durak und Schiebe-Durak für 2 bis 6 Spieler. Jeden Zug prüft der Server.</p>
+        <div class="store">
+        <a class="badge" href="https://apps.apple.com/app/id6840952599" data-where="hero"><img src="/img/app-store-de.svg" width="168" height="56" alt="Laden im App Store"></a>
+        <div class="qr" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" class="segno"><path class="qrline" stroke="#201f1b" d="M0 0.5h7m1 0h1m2 0h1m2 0h1m2 0h3m2 0h7m-29 1h1m5 0h1m1 0h1m1 0h3m5 0h1m3 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m3 0h1m1 0h5m1 0h3m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h3m1 0h2m1 0h3m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m4 0h3m5 0h2m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h2m1 0h2m3 0h4m-20 1h1m1 0h2m1 0h3m1 0h1m2 0h1m4 0h2m3 0h1m2 0h1m1 0h2m-29 1h1m2 0h3m1 0h4m2 0h2m4 0h4m1 0h1m3 0h1m-28 1h2m2 0h2m2 0h1m4 0h1m1 0h2m3 0h2m1 0h1m1 0h2m-28 1h1m1 0h2m1 0h1m1 0h1m5 0h2m1 0h1m11 0h1m-26 1h5m3 0h1m4 0h2m5 0h1m1 0h2m-27 1h1m1 0h3m5 0h2m2 0h2m1 0h3m2 0h1m3 0h3m-28 1h7m1 0h2m1 0h2m2 0h1m2 0h1m2 0h1m3 0h3m-25 1h1m5 0h1m4 0h1m2 0h3m3 0h1m2 0h1m-28 1h1m2 0h4m1 0h1m1 0h3m1 0h1m1 0h1m2 0h3m2 0h2m1 0h1m-27 1h1m6 0h2m1 0h2m2 0h3m3 0h1m1 0h1m1 0h3m-28 1h1m2 0h1m1 0h3m1 0h1m3 0h3m1 0h1m2 0h2m2 0h1m1 0h1m-25 1h1m1 0h1m3 0h7m1 0h3m4 0h1m2 0h1m-26 1h1m1 0h2m1 0h5m1 0h3m2 0h10m-19 1h1m1 0h1m1 0h1m4 0h2m1 0h1m3 0h5m-29 1h7m1 0h3m1 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h1m-28 1h1m5 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2m1 0h1m-28 1h1m1 0h3m1 0h1m3 0h1m5 0h2m2 0h5m1 0h1m-27 1h1m1 0h3m1 0h1m1 0h2m3 0h1m1 0h1m1 0h1m2 0h2m2 0h2m2 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m-29 1h1m5 0h1m3 0h1m2 0h1m2 0h1m1 0h1m1 0h2m1 0h3m1 0h1m-28 1h7m1 0h1m3 0h2m2 0h1m2 0h2m2 0h1m3 0h1"/></svg><span>Mit dem iPhone scannen und laden.</span></div>
+        <p class="soon"><strong>Bald auch für Android</strong><span>Die iPhone-Version ist schon da.</span></p>
+      </div>
+      <p class="later">Die Android-Version folgt bald.</p>
+      </div>
+      <div class="shots" tabindex="0" aria-label="Bilder aus dem App Store"><ul><li><img src="/img/de-1.webp" width="598" height="1300" loading="eager" decoding="async" alt="Durak für unterwegs"></li><li><img src="/img/de-2.webp" width="598" height="1300" loading="eager" decoding="async" alt="Schieb den Angriff weiter"></li><li><img src="/img/de-3.webp" width="598" height="1300" loading="lazy" decoding="async" alt="Nimm am Tisch Platz"></li><li><img src="/img/de-4.webp" width="598" height="1300" loading="lazy" decoding="async" alt="Spiele mit Freunden"></li><li><img src="/img/de-5.webp" width="598" height="1300" loading="lazy" decoding="async" alt="Wähle deine Spielregeln"></li><li><img src="/img/de-6.webp" width="598" height="1300" loading="lazy" decoding="async" alt="Spiel dir Belohnungen frei"></li></ul></div>
+    </section>
+
+    <section class="facts" aria-label="Duraq"><div class="wrap"><ul><li><b>2–6</b><span>Spieler</span></li><li><b>24–52</b><span>Karten</span></li><li><b>31</b><span>Sprachen</span></li></ul></div></section>
+
+    <section class="sec"><div class="wrap">
+      <p class="q rv">Neu bei Durak?</p>
+      <h2 class="rv">Die erste Partie bringt es dir bei.</h2>
+      <p class="t rv">Eine geführte Übungspartie gegen einen Bot zeigt dir jeden Schritt, bevor du online spielst.</p>
+      <div class="vis cards rv" aria-hidden="true">
+        <div class="card"><i>7<br>♥&#xFE0E;</i><b>♥&#xFE0E;</b></div>
+        <div class="card"><i>10<br>♥&#xFE0E;</i><b>♥&#xFE0E;</b></div>
+      </div>
+    </div></section>
+
+    <section class="sec"><div class="wrap">
+      <p class="q rv">Mit Freunden?</p>
+      <h2 class="rv">Ein Code, ein Tisch.</h2>
+      <p class="t rv">Eröffne einen privaten Tisch und teile den Raum-Code aus 4 Zeichen. Freie Plätze besetzen auf Wunsch Bots.</p>
+      <div class="vis rv" aria-hidden="true"><div class="panel code">
+        <span class="lbl">Raum-Code</span>
+        <div class="boxes"><b>K</b><b>7</b><b>Q</b><b>X</b></div>
+        <span class="btn">Beitreten</span>
+      </div></div>
+    </div></section>
+
+    <section class="sec"><div class="wrap">
+      <p class="q rv">Eigene Regeln?</p>
+      <h2 class="rv">Du stellst den Tisch ein.</h2>
+      <p class="t rv">Klassisch oder mit Schieben, 24 bis 52 Karten, Zuwerfen für alle oder nur für Nachbarn. Im Schnellmodus hast du 12 Sekunden pro Zug.</p>
+      <div class="vis rv"><div class="panel rules">
+        <div class="grp" role="radiogroup" aria-label="Variante"><p class="lbl">Variante</p><div class="seg"><label><input type="radio" name="v-de"><span>Klassisch</span></label><label><input type="radio" name="v-de" checked><span>Schieben</span></label></div></div>
+        <div class="grp" role="radiogroup" aria-label="Karten"><p class="lbl">Karten</p><div class="seg"><label><input type="radio" name="k-de"><span>24</span></label><label><input type="radio" name="k-de"><span>32</span></label><label><input type="radio" name="k-de" checked><span>36</span></label><label><input type="radio" name="k-de"><span>52</span></label></div></div>
+        <div class="grp" role="radiogroup" aria-label="Spieler"><p class="lbl">Spieler</p><div class="seg"><label><input type="radio" name="p-de"><span>2</span></label><label><input type="radio" name="p-de"><span>3</span></label><label><input type="radio" name="p-de" checked><span>4</span></label><label><input type="radio" name="p-de"><span>5</span></label><label><input type="radio" name="p-de"><span>6</span></label></div></div>
+      </div></div>
+    </div></section>
+
+    <section class="sec"><div class="wrap">
+      <p class="q rv">Ist das fair?</p>
+      <h2 class="rv">Der Server prüft jeden Zug.</h2>
+      <div class="vis duo">
+        <div class="panel rv"><h3>Niemand sieht deine Karten.</h3><p>Deine Hand kennen nur du und der Server.</p></div>
+        <div class="panel rv"><h3>Keine gekauften Vorteile.</h3><p>Am Tisch zählen nur deine Karten.</p></div>
+      </div>
+    </div></section>
+
+    <section class="end"><div class="wrap">
+      <img class="icon rv" src="/img/icon.png" width="88" height="88" alt="">
+      <h2 class="rv">Bereit für die erste Runde?</h2>
+      <div class="store">
+        <a class="badge" href="https://apps.apple.com/app/id6840952599" data-where="end"><img src="/img/app-store-de.svg" width="168" height="56" alt="Laden im App Store"></a>
+        <div class="qr" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" class="segno"><path class="qrline" stroke="#201f1b" d="M0 0.5h7m1 0h1m2 0h1m2 0h1m2 0h3m2 0h7m-29 1h1m5 0h1m1 0h1m1 0h3m5 0h1m3 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m3 0h1m1 0h5m1 0h3m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h3m1 0h2m1 0h3m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m4 0h3m5 0h2m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h2m1 0h2m3 0h4m-20 1h1m1 0h2m1 0h3m1 0h1m2 0h1m4 0h2m3 0h1m2 0h1m1 0h2m-29 1h1m2 0h3m1 0h4m2 0h2m4 0h4m1 0h1m3 0h1m-28 1h2m2 0h2m2 0h1m4 0h1m1 0h2m3 0h2m1 0h1m1 0h2m-28 1h1m1 0h2m1 0h1m1 0h1m5 0h2m1 0h1m11 0h1m-26 1h5m3 0h1m4 0h2m5 0h1m1 0h2m-27 1h1m1 0h3m5 0h2m2 0h2m1 0h3m2 0h1m3 0h3m-28 1h7m1 0h2m1 0h2m2 0h1m2 0h1m2 0h1m3 0h3m-25 1h1m5 0h1m4 0h1m2 0h3m3 0h1m2 0h1m-28 1h1m2 0h4m1 0h1m1 0h3m1 0h1m1 0h1m2 0h3m2 0h2m1 0h1m-27 1h1m6 0h2m1 0h2m2 0h3m3 0h1m1 0h1m1 0h3m-28 1h1m2 0h1m1 0h3m1 0h1m3 0h3m1 0h1m2 0h2m2 0h1m1 0h1m-25 1h1m1 0h1m3 0h7m1 0h3m4 0h1m2 0h1m-26 1h1m1 0h2m1 0h5m1 0h3m2 0h10m-19 1h1m1 0h1m1 0h1m4 0h2m1 0h1m3 0h5m-29 1h7m1 0h3m1 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h1m-28 1h1m5 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2m1 0h1m-28 1h1m1 0h3m1 0h1m3 0h1m5 0h2m2 0h5m1 0h1m-27 1h1m1 0h3m1 0h1m1 0h2m3 0h1m1 0h1m1 0h1m2 0h2m2 0h2m2 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m-29 1h1m5 0h1m3 0h1m2 0h1m2 0h1m1 0h1m1 0h2m1 0h3m1 0h1m-28 1h7m1 0h1m3 0h2m2 0h1m2 0h2m2 0h1m3 0h1"/></svg><span>Mit dem iPhone scannen und laden.</span></div>
+        <p class="soon"><strong>Bald auch für Android</strong><span>Die iPhone-Version ist schon da.</span></p>
+      </div>
+      <p class="later">Die Android-Version folgt bald.</p>
+    </div></section>
+  </main>
+
+  <footer class="foot"><div class="wrap">
+    <nav aria-label="Rechtliches">
+      <a href="https://torchtechnology.de/duraq/support.html#de">Support</a>
+      <a href="https://torchtechnology.de/duraq/privacy.html#de">Datenschutz</a>
+      <a href="https://torchtechnology.de/duraq/terms.html#de">Nutzungsbedingungen</a>
+      <a href="https://torchtechnology.de/de/impressum">Impressum</a>
+    </nav>
+    <p>Duraq ist ein Spiel der TORCHTECHNOLOGY&nbsp;LTD.</p>
+    <p class="marks">Apple und das Apple-Logo sind Marken der Apple Inc., die in den USA und weiteren Ländern eingetragen sind. App Store ist eine Dienstleistungsmarke der Apple Inc.</p>
+  </div></footer>
+</div>
+<div class="l" id="ru" lang="ru">
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <p class="kick">Карточная игра для iPhone</p>
+        <h1>Дурак онлайн.</h1>
+        <p class="lead">Подкидной и переводной дурак для 2–6 игроков. Каждый ход проверяет сервер.</p>
+        <div class="store">
+        <a class="badge" href="https://apps.apple.com/app/id6840952599" data-where="hero"><img src="/img/app-store-ru.svg" width="168" height="56" alt="Загрузите в App Store"></a>
+        <div class="qr" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" class="segno"><path class="qrline" stroke="#201f1b" d="M0 0.5h7m1 0h1m2 0h1m2 0h1m2 0h3m2 0h7m-29 1h1m5 0h1m1 0h1m1 0h3m5 0h1m3 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m3 0h1m1 0h5m1 0h3m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h3m1 0h2m1 0h3m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m4 0h3m5 0h2m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h2m1 0h2m3 0h4m-20 1h1m1 0h2m1 0h3m1 0h1m2 0h1m4 0h2m3 0h1m2 0h1m1 0h2m-29 1h1m2 0h3m1 0h4m2 0h2m4 0h4m1 0h1m3 0h1m-28 1h2m2 0h2m2 0h1m4 0h1m1 0h2m3 0h2m1 0h1m1 0h2m-28 1h1m1 0h2m1 0h1m1 0h1m5 0h2m1 0h1m11 0h1m-26 1h5m3 0h1m4 0h2m5 0h1m1 0h2m-27 1h1m1 0h3m5 0h2m2 0h2m1 0h3m2 0h1m3 0h3m-28 1h7m1 0h2m1 0h2m2 0h1m2 0h1m2 0h1m3 0h3m-25 1h1m5 0h1m4 0h1m2 0h3m3 0h1m2 0h1m-28 1h1m2 0h4m1 0h1m1 0h3m1 0h1m1 0h1m2 0h3m2 0h2m1 0h1m-27 1h1m6 0h2m1 0h2m2 0h3m3 0h1m1 0h1m1 0h3m-28 1h1m2 0h1m1 0h3m1 0h1m3 0h3m1 0h1m2 0h2m2 0h1m1 0h1m-25 1h1m1 0h1m3 0h7m1 0h3m4 0h1m2 0h1m-26 1h1m1 0h2m1 0h5m1 0h3m2 0h10m-19 1h1m1 0h1m1 0h1m4 0h2m1 0h1m3 0h5m-29 1h7m1 0h3m1 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h1m-28 1h1m5 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2m1 0h1m-28 1h1m1 0h3m1 0h1m3 0h1m5 0h2m2 0h5m1 0h1m-27 1h1m1 0h3m1 0h1m1 0h2m3 0h1m1 0h1m1 0h1m2 0h2m2 0h2m2 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m-29 1h1m5 0h1m3 0h1m2 0h1m2 0h1m1 0h1m1 0h2m1 0h3m1 0h1m-28 1h7m1 0h1m3 0h2m2 0h1m2 0h2m2 0h1m3 0h1"/></svg><span>Наведите камеру iPhone, чтобы установить.</span></div>
+        <p class="soon"><strong>Скоро на Android</strong><span>Версия для iPhone уже вышла.</span></p>
+      </div>
+      <p class="later">Версия для Android скоро появится.</p>
+      </div>
+      <div class="shots" tabindex="0" aria-label="Скриншоты из App Store"><ul><li><img src="/img/ru-1.webp" width="598" height="1300" loading="eager" decoding="async" alt="Дурак в дороге"></li><li><img src="/img/ru-2.webp" width="598" height="1300" loading="eager" decoding="async" alt="Переведите атаку"></li><li><img src="/img/ru-3.webp" width="598" height="1300" loading="lazy" decoding="async" alt="Займите место за столом"></li><li><img src="/img/ru-4.webp" width="598" height="1300" loading="lazy" decoding="async" alt="Играйте с друзьями"></li><li><img src="/img/ru-5.webp" width="598" height="1300" loading="lazy" decoding="async" alt="Выберите правила"></li><li><img src="/img/ru-6.webp" width="598" height="1300" loading="lazy" decoding="async" alt="Получайте награды"></li></ul></div>
+    </section>
+
+    <section class="facts" aria-label="Duraq"><div class="wrap"><ul><li><b>2–6</b><span>игроков</span></li><li><b>24–52</b><span>карты</span></li><li><b>31</b><span>язык</span></li></ul></div></section>
+
+    <section class="sec"><div class="wrap">
+      <p class="q rv">Впервые играете?</p>
+      <h2 class="rv">Первая партия всему научит.</h2>
+      <p class="t rv">Обучающая партия против бота шаг за шагом покажет правила, прежде чем вы сядете за онлайн-стол.</p>
+      <div class="vis cards rv" aria-hidden="true">
+        <div class="card"><i>7<br>♥&#xFE0E;</i><b>♥&#xFE0E;</b></div>
+        <div class="card"><i>10<br>♥&#xFE0E;</i><b>♥&#xFE0E;</b></div>
+      </div>
+    </div></section>
+
+    <section class="sec"><div class="wrap">
+      <p class="q rv">С друзьями?</p>
+      <h2 class="rv">Один код, один стол.</h2>
+      <p class="t rv">Создайте приватный стол и отправьте друзьям код из 4 символов. Свободные места по желанию займут боты.</p>
+      <div class="vis rv" aria-hidden="true"><div class="panel code">
+        <span class="lbl">Код комнаты</span>
+        <div class="boxes"><b>K</b><b>7</b><b>Q</b><b>X</b></div>
+        <span class="btn">Войти</span>
+      </div></div>
+    </div></section>
+
+    <section class="sec"><div class="wrap">
+      <p class="q rv">Свои правила?</p>
+      <h2 class="rv">Стол настраиваете вы.</h2>
+      <p class="t rv">Подкидной или переводной, от 24 до 52 карт, подкидывают все или только соседи. В быстром режиме на ход 12 секунд.</p>
+      <div class="vis rv"><div class="panel rules">
+        <div class="grp" role="radiogroup" aria-label="Вариант"><p class="lbl">Вариант</p><div class="seg"><label><input type="radio" name="v-ru"><span>Подкидной</span></label><label><input type="radio" name="v-ru" checked><span>Переводной</span></label></div></div>
+        <div class="grp" role="radiogroup" aria-label="Карты"><p class="lbl">Карты</p><div class="seg"><label><input type="radio" name="k-ru"><span>24</span></label><label><input type="radio" name="k-ru"><span>32</span></label><label><input type="radio" name="k-ru" checked><span>36</span></label><label><input type="radio" name="k-ru"><span>52</span></label></div></div>
+        <div class="grp" role="radiogroup" aria-label="Игроки"><p class="lbl">Игроки</p><div class="seg"><label><input type="radio" name="p-ru"><span>2</span></label><label><input type="radio" name="p-ru"><span>3</span></label><label><input type="radio" name="p-ru" checked><span>4</span></label><label><input type="radio" name="p-ru"><span>5</span></label><label><input type="radio" name="p-ru"><span>6</span></label></div></div>
+      </div></div>
+    </div></section>
+
+    <section class="sec"><div class="wrap">
+      <p class="q rv">А это честно?</p>
+      <h2 class="rv">Сервер проверяет каждый ход.</h2>
+      <div class="vis duo">
+        <div class="panel rv"><h3>Никто не видит ваши карты.</h3><p>Вашу руку знаете только вы и сервер.</p></div>
+        <div class="panel rv"><h3>Никаких платных преимуществ.</h3><p>За столом решают только карты.</p></div>
+      </div>
+    </div></section>
+
+    <section class="end"><div class="wrap">
+      <img class="icon rv" src="/img/icon.png" width="88" height="88" alt="">
+      <h2 class="rv">Готовы к первой партии?</h2>
+      <div class="store">
+        <a class="badge" href="https://apps.apple.com/app/id6840952599" data-where="end"><img src="/img/app-store-ru.svg" width="168" height="56" alt="Загрузите в App Store"></a>
+        <div class="qr" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" class="segno"><path class="qrline" stroke="#201f1b" d="M0 0.5h7m1 0h1m2 0h1m2 0h1m2 0h3m2 0h7m-29 1h1m5 0h1m1 0h1m1 0h3m5 0h1m3 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m3 0h1m1 0h5m1 0h3m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h3m1 0h2m1 0h3m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m4 0h3m5 0h2m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h2m1 0h2m3 0h4m-20 1h1m1 0h2m1 0h3m1 0h1m2 0h1m4 0h2m3 0h1m2 0h1m1 0h2m-29 1h1m2 0h3m1 0h4m2 0h2m4 0h4m1 0h1m3 0h1m-28 1h2m2 0h2m2 0h1m4 0h1m1 0h2m3 0h2m1 0h1m1 0h2m-28 1h1m1 0h2m1 0h1m1 0h1m5 0h2m1 0h1m11 0h1m-26 1h5m3 0h1m4 0h2m5 0h1m1 0h2m-27 1h1m1 0h3m5 0h2m2 0h2m1 0h3m2 0h1m3 0h3m-28 1h7m1 0h2m1 0h2m2 0h1m2 0h1m2 0h1m3 0h3m-25 1h1m5 0h1m4 0h1m2 0h3m3 0h1m2 0h1m-28 1h1m2 0h4m1 0h1m1 0h3m1 0h1m1 0h1m2 0h3m2 0h2m1 0h1m-27 1h1m6 0h2m1 0h2m2 0h3m3 0h1m1 0h1m1 0h3m-28 1h1m2 0h1m1 0h3m1 0h1m3 0h3m1 0h1m2 0h2m2 0h1m1 0h1m-25 1h1m1 0h1m3 0h7m1 0h3m4 0h1m2 0h1m-26 1h1m1 0h2m1 0h5m1 0h3m2 0h10m-19 1h1m1 0h1m1 0h1m4 0h2m1 0h1m3 0h5m-29 1h7m1 0h3m1 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h1m-28 1h1m5 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2m1 0h1m-28 1h1m1 0h3m1 0h1m3 0h1m5 0h2m2 0h5m1 0h1m-27 1h1m1 0h3m1 0h1m1 0h2m3 0h1m1 0h1m1 0h1m2 0h2m2 0h2m2 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m-29 1h1m5 0h1m3 0h1m2 0h1m2 0h1m1 0h1m1 0h2m1 0h3m1 0h1m-28 1h7m1 0h1m3 0h2m2 0h1m2 0h2m2 0h1m3 0h1"/></svg><span>Наведите камеру iPhone, чтобы установить.</span></div>
+        <p class="soon"><strong>Скоро на Android</strong><span>Версия для iPhone уже вышла.</span></p>
+      </div>
+      <p class="later">Версия для Android скоро появится.</p>
+    </div></section>
+  </main>
+
+  <footer class="foot"><div class="wrap">
+    <nav aria-label="Правовая информация">
+      <a href="https://torchtechnology.de/duraq/support.html#en">Поддержка</a>
+      <a href="https://torchtechnology.de/duraq/privacy.html#en">Конфиденциальность</a>
+      <a href="https://torchtechnology.de/duraq/terms.html#en">Условия использования</a>
+      <a href="https://torchtechnology.de/en/impressum">Выходные данные</a>
+    </nav>
+    <p>Duraq — игра компании TORCHTECHNOLOGY&nbsp;LTD.</p>
+    <p class="marks">Apple и логотип Apple являются товарными знаками Apple Inc., зарегистрированными в США и других странах. App Store является знаком обслуживания Apple Inc.</p>
+  </div></footer>
+</div>
+<a class="dock" href="https://apps.apple.com/app/id6840952599" aria-hidden="true" tabindex="-1">
+  <img src="/img/icon.png" width="40" height="40" alt=""><strong>Duraq</strong><span class="go"><span class="c-en">Download</span><span class="c-de">Laden</span><span class="c-ru">Загрузить</span></span>
+</a>
+<script>
+(function () {
+  var d = document.documentElement, T = window.__duraqTitles || {};
+  function setLang(l) {
+    if (!/^(de|en|ru)$/.test(l)) return;
+    d.dataset.lang = l; d.lang = l; if (T[l]) document.title = T[l];
+    document.querySelectorAll(".lang a").forEach(function (a) {
+      a.setAttribute("aria-current", a.dataset.l === l ? "true" : "false");
+    });
+  }
+  setLang(d.dataset.lang);
+  var menu = document.querySelector(".lang");
+  document.querySelectorAll(".lang a").forEach(function (a) {
+    a.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      setLang(a.dataset.l);
+      history.replaceState(null, "", "#" + a.dataset.l);
+      menu.open = false;
+      window.scrollTo(0, 0);
+    });
+  });
+  document.addEventListener("click", function (ev) {
+    if (menu.open && !menu.contains(ev.target)) menu.open = false;
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary").focus(); }
+  });
+  window.addEventListener("hashchange", function () { setLang(location.hash.slice(1)); });
+
+  if (!("IntersectionObserver" in window)) return;
+  // Reveal once.
+  if (d.classList.contains("js")) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    document.querySelectorAll(".rv").forEach(function (el) { io.observe(el); });
+  }
+  // iPhone: show the download bar while neither store button is on screen.
+  if (d.dataset.os === "ios") {
+    var seen = new Set();
+    var io2 = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
+      var heroGone = !Array.prototype.some.call(document.querySelectorAll(".badge"), function (b) { return seen.has(b); });
+      d.classList.toggle("docked", heroGone && window.scrollY > 200);
+    });
+    document.querySelectorAll(".badge").forEach(function (b) { io2.observe(b); });
+  }
+})();
+
+</script>
+</body>
+</html>
