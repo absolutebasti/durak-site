@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Duraq: play Durak online on iPhone</title>
 <script>
-// Gerät und Sprache vor dem ersten Bild. Sprache: #en/#de/#ru, dann ?lang=, dann der Browser. Es wird nichts gespeichert.
+// Gerät und Sprache vor dem ersten Bild. Sprache: #en/#de/#ru, dann ?lang=, dann die letzte Wahl, dann der Browser.
+// Gespeichert wird nur die Sprachwahl im Menü (localStorage "duraq-lang", auf dem Gerät, wie auf den Unterseiten).
 (function () {
   var d = document.documentElement, u = navigator.userAgent || "", T = {"en": "Duraq: play Durak online on iPhone", "de": "Duraq: Durak online spielen auf dem iPhone", "ru": "Duraq: дурак онлайн на iPhone"};
   var o = (location.search.match(/[?&]os=(ios|android|desktop)(?:&|$)/) || [])[1]; // QA override
@@ -13,6 +14,7 @@
     : (/iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) ? "ios" : "desktop");
   var h = location.hash.slice(1).split("-")[0], q = (location.search.match(/[?&]lang=(de|en|ru)(?:&|$)/) || [])[1];
   var l = /^(de|en|ru)$/.test(h) ? h : q;
+  if (!l) { try { var m = localStorage.getItem("duraq-lang"); if (/^(de|en|ru)$/.test(m)) l = m; } catch (e) {} }
   if (!l) {
     var b = ((navigator.languages || [navigator.language || ""])[0] || "").toLowerCase();
     l = /^de\b/.test(b) ? "de" : /^(ru|be|kk|ky)\b/.test(b) ? "ru" : "en";
@@ -43,7 +45,7 @@
 <meta property="og:locale:alternate" content="de_DE">
 <meta property="og:locale:alternate" content="ru_RU">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "MobileApplication", "name": "Duraq — Durak Online", "operatingSystem": "iOS", "applicationCategory": "GameApplication", "url": "https://durak.torchtechnology.de/", "installUrl": "https://apps.apple.com/app/id6840952599", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@type": "Organization", "name": "TORCHTECHNOLOGY LTD", "url": "https://torchtechnology.de"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Durak?", "acceptedAnswer": {"@type": "Answer", "text": "A card game from Russia. You attack and defend until the cards run out. Whoever is left holding cards is the durak, the fool."}}, {"@type": "Question", "name": "Classic or transfer?", "acceptedAnswer": {"@type": "Answer", "text": "In classic Durak you beat every attack yourself. In transfer Durak you can add a card of the same rank and pass the attack on to the next player."}}, {"@type": "Question", "name": "What does Duraq cost?", "acceptedAnswer": {"@type": "Answer", "text": "Downloading and playing cost nothing. There are optional in-app purchases. Coins are virtual and have no cash value."}}, {"@type": "Question", "name": "Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. You start as a guest with your own player name."}}, {"@type": "Question", "name": "Is Duraq on Android?", "acceptedAnswer": {"@type": "Answer", "text": "Not yet. The Android version is coming soon."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "MobileApplication", "name": "Duraq — Durak Online", "operatingSystem": "iOS", "applicationCategory": "GameApplication", "url": "https://durak.torchtechnology.de/", "installUrl": "https://apps.apple.com/app/id6840952599", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@type": "Organization", "name": "TORCHTECHNOLOGY LTD", "url": "https://torchtechnology.de"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Durak?", "acceptedAnswer": {"@type": "Answer", "text": "A card game from Russia. You attack and defend until the cards run out. Whoever is left holding cards is the durak, the fool."}}, {"@type": "Question", "name": "Classic or transfer?", "acceptedAnswer": {"@type": "Answer", "text": "In classic Durak you beat every attack yourself. In transfer Durak you can add a card of the same rank and pass the attack on to the next player."}}, {"@type": "Question", "name": "What does Duraq cost?", "acceptedAnswer": {"@type": "Answer", "text": "Downloading and playing cost nothing. There are no in-app purchases right now. Coins are virtual and have no cash value."}}, {"@type": "Question", "name": "Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. You start as a guest with your own player name."}}, {"@type": "Question", "name": "Is Duraq on Android?", "acceptedAnswer": {"@type": "Answer", "text": "Not yet. The Android version is coming soon."}}]}]}</script>
 <style>
 /* Duraq im Stil der Reviews-Seite: Aufkleber mit 2px-Rahmen, harter Schatten, leicht gedreht, Laufband.
    Farben und Schrift sind die der App (Bright table): Tisch-Rot als laute Fläche, Tinte, Creme. Eine Schrift: Manrope. */
@@ -363,7 +365,10 @@ html[data-os=android] .soon{display:inline-flex}
 .footer nav{display:flex;flex-wrap:wrap;gap:4px 24px}
 .footer nav a{text-decoration:none;padding:12px 0}
 .footer nav a:hover{color:var(--white);text-decoration:underline;text-underline-offset:3px}
-.footer-legal{margin:24px 0 0;font-size:13px;line-height:1.6;opacity:.85}
+.footer-lang{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:18px 0 0}
+.footer-lang a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.footer-lang a[aria-current=true]{color:var(--white);text-decoration:underline;text-underline-offset:4px}
+.footer-legal{margin:16px 0 0;font-size:13px;line-height:1.6;opacity:.85}
 
 /* ---------- Einblenden beim Scrollen: ohne JS oder bei reduzierter Bewegung bleibt alles sichtbar ---------- */
 @media (prefers-reduced-motion:no-preference){
@@ -592,7 +597,7 @@ html[data-os=ios] .footer{padding-bottom:calc(96px + env(safe-area-inset-bottom)
   <section class="section" id="en-fragen" aria-labelledby="en-faq-h">
     <div class="wrap narrow">
       <div class="center rv"><p class="tag red">Questions</p><h2 id="en-faq-h">Good to know.</h2></div>
-      <div class="faq"><details><summary>What is Durak?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>A card game from Russia. You attack and defend until the cards run out. Whoever is left holding cards is the durak, the fool.</p></details><details><summary>Classic or transfer?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>In classic Durak you beat every attack yourself. In transfer Durak you can add a card of the same rank and pass the attack on to the next player.</p></details><details><summary>What does Duraq cost?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Downloading and playing cost nothing. There are optional in-app purchases. Coins are virtual and have no cash value.</p></details><details><summary>Do I need an account?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>No. You start as a guest with your own player name.</p></details><details><summary>Is Duraq on Android?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Not yet. The Android version is coming soon.</p></details></div>
+      <div class="faq"><details><summary>What is Durak?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>A card game from Russia. You attack and defend until the cards run out. Whoever is left holding cards is the durak, the fool.</p></details><details><summary>Classic or transfer?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>In classic Durak you beat every attack yourself. In transfer Durak you can add a card of the same rank and pass the attack on to the next player.</p></details><details><summary>What does Duraq cost?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Downloading and playing cost nothing. There are no in-app purchases right now. Coins are virtual and have no cash value.</p></details><details><summary>Do I need an account?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>No. You start as a guest with your own player name.</p></details><details><summary>Is Duraq on Android?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Not yet. The Android version is coming soon.</p></details></div>
     </div>
   </section>
 
@@ -619,12 +624,13 @@ html[data-os=ios] .footer{padding-bottom:calc(96px + env(safe-area-inset-bottom)
     <div class="footer-top">
       <a class="logo" href="/"><img src="/img/icon.png" width="36" height="36" alt=""><span>Duraq</span></a>
       <nav aria-label="Legal">
-        <a href="https://torchtechnology.de/duraq/support.html#en">Support</a>
-        <a href="https://torchtechnology.de/duraq/privacy.html#en">Privacy policy</a>
-        <a href="https://torchtechnology.de/duraq/terms.html#en">Terms of use</a>
-        <a href="https://torchtechnology.de/en/impressum">Legal notice</a>
+        <a href="/imprint.html?lang=en">Legal notice</a>
+        <a href="/privacy.html?lang=en">Privacy policy</a>
+        <a href="/terms.html?lang=en">Terms of use</a>
+        <a href="/support.html?lang=en">Support</a>
       </nav>
     </div>
+    <p class="footer-lang"><span>Language</span><a href="#de" data-l="de" lang="de">Deutsch</a><a href="#en" data-l="en" lang="en">English</a><a href="#ru" data-l="ru" lang="ru">Русский</a></p>
     <p class="footer-legal">© 2026 TORCHTECHNOLOGY LTD. Duraq is a game by Torch Technology. Apple and the Apple logo are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc.</p>
   </div>
 </footer>
@@ -729,7 +735,7 @@ html[data-os=ios] .footer{padding-bottom:calc(96px + env(safe-area-inset-bottom)
   <section class="section" id="de-fragen" aria-labelledby="de-faq-h">
     <div class="wrap narrow">
       <div class="center rv"><p class="tag red">Fragen</p><h2 id="de-faq-h">Gut zu wissen.</h2></div>
-      <div class="faq"><details><summary>Was ist Durak?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Ein Kartenspiel aus Russland. Ihr greift an und verteidigt, bis die Karten weg sind. Wer am Ende noch Karten hat, ist der Durak, auf Deutsch der Dummkopf.</p></details><details><summary>Klassisch oder Schieben?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Im klassischen Durak wehrst du jeden Angriff selbst ab. Beim Schieben legst du eine Karte mit gleichem Wert dazu und gibst den Angriff an den nächsten Spieler weiter.</p></details><details><summary>Was kostet Duraq?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Laden und Spielen kosten nichts. Im Spiel gibt es freiwillige Käufe. Münzen sind virtuell und haben keinen Geldwert.</p></details><details><summary>Brauche ich ein Konto?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Nein. Du startest als Gast mit eigenem Spielernamen.</p></details><details><summary>Gibt es Duraq für Android?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Noch nicht. Die Android-Version kommt bald.</p></details></div>
+      <div class="faq"><details><summary>Was ist Durak?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Ein Kartenspiel aus Russland. Ihr greift an und verteidigt, bis die Karten weg sind. Wer am Ende noch Karten hat, ist der Durak, auf Deutsch der Dummkopf.</p></details><details><summary>Klassisch oder Schieben?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Im klassischen Durak wehrst du jeden Angriff selbst ab. Beim Schieben legst du eine Karte mit gleichem Wert dazu und gibst den Angriff an den nächsten Spieler weiter.</p></details><details><summary>Was kostet Duraq?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Laden und Spielen kosten nichts. Käufe in der App gibt es derzeit nicht. Münzen sind virtuell und haben keinen Geldwert.</p></details><details><summary>Brauche ich ein Konto?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Nein. Du startest als Gast mit eigenem Spielernamen.</p></details><details><summary>Gibt es Duraq für Android?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Noch nicht. Die Android-Version kommt bald.</p></details></div>
     </div>
   </section>
 
@@ -756,12 +762,13 @@ html[data-os=ios] .footer{padding-bottom:calc(96px + env(safe-area-inset-bottom)
     <div class="footer-top">
       <a class="logo" href="/"><img src="/img/icon.png" width="36" height="36" alt=""><span>Duraq</span></a>
       <nav aria-label="Rechtliches">
-        <a href="https://torchtechnology.de/duraq/support.html#de">Support</a>
-        <a href="https://torchtechnology.de/duraq/privacy.html#de">Datenschutz</a>
-        <a href="https://torchtechnology.de/duraq/terms.html#de">Nutzungsbedingungen</a>
-        <a href="https://torchtechnology.de/de/impressum">Impressum</a>
+        <a href="/imprint.html?lang=de">Impressum</a>
+        <a href="/privacy.html?lang=de">Datenschutz</a>
+        <a href="/terms.html?lang=de">Nutzungsbedingungen</a>
+        <a href="/support.html?lang=de">Support</a>
       </nav>
     </div>
+    <p class="footer-lang"><span>Sprache</span><a href="#de" data-l="de" lang="de">Deutsch</a><a href="#en" data-l="en" lang="en">English</a><a href="#ru" data-l="ru" lang="ru">Русский</a></p>
     <p class="footer-legal">© 2026 TORCHTECHNOLOGY LTD. Duraq ist ein Spiel von Torch Technology. Apple und das Apple-Logo sind Marken der Apple Inc., die in den USA und weiteren Ländern eingetragen sind. App Store ist eine Dienstleistungsmarke der Apple Inc.</p>
   </div>
 </footer>
@@ -866,7 +873,7 @@ html[data-os=ios] .footer{padding-bottom:calc(96px + env(safe-area-inset-bottom)
   <section class="section" id="ru-fragen" aria-labelledby="ru-faq-h">
     <div class="wrap narrow">
       <div class="center rv"><p class="tag red">Вопросы</p><h2 id="ru-faq-h">Полезно знать.</h2></div>
-      <div class="faq"><details><summary>Что такое дурак?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Карточная игра из России. Игроки атакуют и отбиваются, пока не кончатся карты. Кто остался с картами, тот и дурак.</p></details><details><summary>Подкидной или переводной?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>В подкидном вы отбиваете каждую атаку сами. В переводном можно положить карту того же достоинства и перевести атаку на следующего игрока.</p></details><details><summary>Сколько стоит Duraq?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Скачать и играть можно бесплатно. В игре есть необязательные покупки. Монеты виртуальные и не имеют денежной ценности.</p></details><details><summary>Нужна ли регистрация?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Нет. Вы начинаете как гость со своим именем игрока.</p></details><details><summary>Есть ли Duraq для Android?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Пока нет. Версия для Android скоро появится.</p></details></div>
+      <div class="faq"><details><summary>Что такое дурак?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Карточная игра из России. Игроки атакуют и отбиваются, пока не кончатся карты. Кто остался с картами, тот и дурак.</p></details><details><summary>Подкидной или переводной?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>В подкидном вы отбиваете каждую атаку сами. В переводном можно положить карту того же достоинства и перевести атаку на следующего игрока.</p></details><details><summary>Сколько стоит Duraq?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Скачать и играть можно бесплатно. Покупок в приложении сейчас нет. Монеты виртуальные и не имеют денежной ценности.</p></details><details><summary>Нужна ли регистрация?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Нет. Вы начинаете как гость со своим именем игрока.</p></details><details><summary>Есть ли Duraq для Android?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Пока нет. Версия для Android скоро появится.</p></details></div>
     </div>
   </section>
 
@@ -893,12 +900,13 @@ html[data-os=ios] .footer{padding-bottom:calc(96px + env(safe-area-inset-bottom)
     <div class="footer-top">
       <a class="logo" href="/"><img src="/img/icon.png" width="36" height="36" alt=""><span>Duraq</span></a>
       <nav aria-label="Правовая информация">
-        <a href="https://torchtechnology.de/duraq/support.html#en">Поддержка</a>
-        <a href="https://torchtechnology.de/duraq/privacy.html#en">Конфиденциальность</a>
-        <a href="https://torchtechnology.de/duraq/terms.html#en">Условия использования</a>
-        <a href="https://torchtechnology.de/en/impressum">Выходные данные</a>
+        <a href="/imprint.html?lang=ru">Выходные данные</a>
+        <a href="/privacy.html?lang=ru">Конфиденциальность</a>
+        <a href="/terms.html?lang=ru">Условия использования</a>
+        <a href="/support.html?lang=ru">Поддержка</a>
       </nav>
     </div>
+    <p class="footer-lang"><span>Язык</span><a href="#de" data-l="de" lang="de">Deutsch</a><a href="#en" data-l="en" lang="en">English</a><a href="#ru" data-l="ru" lang="ru">Русский</a></p>
     <p class="footer-legal">© 2026 TORCHTECHNOLOGY LTD. Duraq — игра от Torch Technology. Apple и логотип Apple являются товарными знаками Apple Inc., зарегистрированными в США и других странах. App Store является знаком обслуживания Apple Inc.</p>
   </div>
 </footer>
@@ -914,16 +922,17 @@ html[data-os=ios] .footer{padding-bottom:calc(96px + env(safe-area-inset-bottom)
   function setLang(l) {
     if (!/^(de|en|ru)$/.test(l)) return;
     d.dataset.lang = l; d.lang = l; if (T[l]) document.title = T[l];
-    document.querySelectorAll(".lang a").forEach(function (a) {
+    document.querySelectorAll("[data-l]").forEach(function (a) {
       a.setAttribute("aria-current", a.dataset.l === l ? "true" : "false");
     });
   }
   setLang(d.dataset.lang);
   var menu = document.querySelector(".lang");
-  document.querySelectorAll(".lang a").forEach(function (a) {
+  document.querySelectorAll("[data-l]").forEach(function (a) {
     a.addEventListener("click", function (ev) {
       ev.preventDefault();
       setLang(a.dataset.l);
+      try { localStorage.setItem("duraq-lang", a.dataset.l); } catch (e) {}
       history.replaceState(null, "", "#" + a.dataset.l);
       menu.open = false;
       window.scrollTo(0, 0);
