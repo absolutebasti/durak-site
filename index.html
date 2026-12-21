@@ -46,7 +46,7 @@
 <meta property="og:locale:alternate" content="de_DE">
 <meta property="og:locale:alternate" content="ru_RU">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "MobileApplication", "name": "Duraq — Durak Online", "operatingSystem": "iOS", "applicationCategory": "GameApplication", "url": "https://durak.torchtechnology.de/", "installUrl": "https://apps.apple.com/app/id6840952599", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@type": "Organization", "name": "TORCHTECHNOLOGY LTD", "url": "https://torchtechnology.de"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Durak?", "acceptedAnswer": {"@type": "Answer", "text": "A card game from Russia. You attack and defend until the cards run out. Whoever is left holding cards is the durak, the fool."}}, {"@type": "Question", "name": "Classic or transfer?", "acceptedAnswer": {"@type": "Answer", "text": "In classic Durak you beat every attack yourself. In transfer Durak you can add a card of the same rank and pass the attack on to the next player."}}, {"@type": "Question", "name": "What does Duraq cost?", "acceptedAnswer": {"@type": "Answer", "text": "Downloading and playing cost nothing. There are no in-app purchases right now. Coins are virtual and have no cash value."}}, {"@type": "Question", "name": "Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. You start as a guest with your own player name."}}, {"@type": "Question", "name": "Is Duraq on Android?", "acceptedAnswer": {"@type": "Answer", "text": "Not yet. The Android version is coming soon."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "MobileApplication", "name": "Duraq — Durak Online", "operatingSystem": "iOS", "softwareVersion": "1.0.2", "applicationCategory": "GameApplication", "url": "https://durak.torchtechnology.de/", "installUrl": "https://apps.apple.com/app/id6840952599", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@type": "Organization", "name": "TORCHTECHNOLOGY LTD", "url": "https://torchtechnology.de"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Durak?", "acceptedAnswer": {"@type": "Answer", "text": "A card game from Russia. You attack and defend until the cards run out. Whoever is left holding cards is the durak, the fool."}}, {"@type": "Question", "name": "Classic or transfer?", "acceptedAnswer": {"@type": "Answer", "text": "In classic Durak you beat every attack yourself. In transfer Durak you can add a card of the same rank and pass the attack on to the next player."}}, {"@type": "Question", "name": "What does Duraq cost?", "acceptedAnswer": {"@type": "Answer", "text": "Downloading and playing cost nothing. There are no in-app purchases right now. Coins are virtual and have no cash value."}}, {"@type": "Question", "name": "Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. You start as a guest with your own player name."}}, {"@type": "Question", "name": "Is Duraq on Android?", "acceptedAnswer": {"@type": "Answer", "text": "Not yet. The Android version is coming soon."}}]}]}</script>
 <style>
 /* Reviews typography and paper palette. Manrope covers Cyrillic. */
 @font-face{font-family:Bricolage;src:url(/fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
@@ -411,6 +411,8 @@ dialog button{position:absolute;top:-14px;right:-14px;width:44px;height:44px;bor
 .final h2{max-width:14ch;margin:0 auto;font-size:clamp(40px,6.4vw,78px)}
 .final .sub{margin-left:auto;margin-right:auto;color:var(--ink)}
 .final .hero-ctas{justify-content:center;margin-top:32px}
+.final .ver{max-width:46ch;margin:28px auto 0;font-size:15px;line-height:1.45;hyphens:manual;-webkit-hyphens:manual;text-wrap:balance}
+.final .ver strong{font-weight:800}
 .f4{width:150px;height:150px;left:-40px;top:-30px}
 .f5{width:96px;height:96px;right:6%;bottom:-24px}
 @media (max-width:719px){.f4{width:96px;height:96px}.f5{width:64px;height:64px;right:-12px}}
@@ -673,6 +675,7 @@ html[data-os=ios] .footer{padding-bottom:calc(96px + env(safe-area-inset-bottom)
           
         </div>
         <p class="later">Android version coming soon.</p>
+        <p class="ver"><strong>New in version 1.0.2:</strong> Cards now sound like real cards: every play, beat and shuffle. Plus smaller improvements.</p>
     </div>
   </section>
 </main>
@@ -811,6 +814,7 @@ html[data-os=ios] .footer{padding-bottom:calc(96px + env(safe-area-inset-bottom)
           
         </div>
         <p class="later">Die Android-Version folgt bald.</p>
+        <p class="ver"><strong>Neu in Version 1.0.2:</strong> Karten klingen jetzt wie echte Karten: jedes Ausspielen, Schlagen und Mischen. Dazu kleinere Verbesserungen.</p>
     </div>
   </section>
 </main>
@@ -949,6 +953,7 @@ html[data-os=ios] .footer{padding-bottom:calc(96px + env(safe-area-inset-bottom)
           
         </div>
         <p class="later">Версия для Android скоро появится.</p>
+        <p class="ver"><strong>Новое в версии 1.0.2:</strong> Карты теперь звучат как настоящие: каждый ход, каждая побитая карта и тасовка. А также небольшие улучшения.</p>
     </div>
   </section>
 </main>
